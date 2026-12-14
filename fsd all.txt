@@ -1,0 +1,713 @@
+EXPERIMENT 1 – Student Admission Form
+Aim: Student admission form with basic email validation.
+Run steps: Create folder → add index.html, script.js, style.css → paste code → open index.html in browser
+Remember: HTML creates the form. CSS styles it. JavaScript checks whether email contains @. preventDefault() stops normal
+form submission.
+index.html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Admission Form</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h2>Student Admission Form</h2>
+<form id="form">
+<label>Full Name</label>
+<input type="text" required>
+<label>Email</label>
+<input type="text" id="email" required>
+<p id="error"></p>
+<label>Select Course</label>
+<select required>
+<option value="">Select Course</option>
+<option>Computer Science</option>
+<option>Business Administration</option>
+<option>Electrical Engineering</option>
+<option>Arts & Humanities</option>
+</select>
+<label>
+<input type="checkbox" required>
+I agree to the terms and conditions
+</label>
+<button type="submit">Submit</button>
+</form>
+<p id="message"></p>
+<script src="script.js"></script>
+</body>
+</html>
+script.js
+document.getElementById("form").onsubmit = function(event) {
+event.preventDefault();
+let email = document.getElementById("email").value;
+let error = document.getElementById("error");
+let message = document.getElementById("message");
+message.textContent = "";
+error.textContent = "";
+if (!email.includes("@")) {
+error.textContent = "Invalid Email";
+} else {
+message.textContent = "Form submitted successfully!";
+}
+};
+style.css
+body {
+font-family: Arial;
+background: #f3f4f6;
+text-align: center;
+padding: 30px;
+}
+form {
+background: white;
+padding: 20px;
+width: 300px;
+margin: auto;
+}
+input:not([type="checkbox"]), select, button {
+width: 100%;
+padding: 8px;
+margin: 8px 0;
+FSD Experiments 1–10 | Large-Code Copy Page 2
+box-sizing: border-box;
+}
+button {
+background: #007bff;
+color: white;
+border: none;
+}
+#error {
+color: red;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 3
+EXPERIMENT 2 – Weather Viewer
+Aim: Fetch and display weather data from a local JSON file.
+Run steps: Create index.html, script.js, style.css, weather.json → run using VS Code Live Server → enter a city and click Get
+Weather
+Remember: fetch() loads JSON. res.json() converts it to data. find() searches for a city. Run with a local server, not file://.
+index.html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Weather Viewer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h2>Weather Viewer</h2>
+<input type="text" id="city" placeholder="Enter City Name">
+<button onclick="getWeather()">Get Weather</button>
+<div id="result"></div>
+<script src="script.js"></script>
+</body>
+</html>
+script.js
+function getWeather() {
+let city = document.getElementById("city").value;
+fetch("weather.json")
+.then(res => res.json())
+.then(data => {
+let w = data.find(x => x.city.toLowerCase() == city.toLowerCase());
+document.getElementById("result").innerHTML =
+w ? `${w.city}<br>${w.temperature}°C<br>${w.condition}`
+: "City not found";
+});
+}
+style.css
+body{
+font-family:Arial;
+text-align:center;
+margin-top:50px;
+}
+input,button{
+padding:8px;
+margin:5px;
+}
+#result{
+margin-top:15px;
+font-weight:bold;
+}
+weather.json
+[
+{
+"city":"Bangalore",
+"temperature":28,
+"humidity":70,
+"condition":"Cloudy"
+},
+{
+"city":"Delhi",
+"temperature":34,
+"humidity":50,
+"condition":"Sunny"
+},
+{
+}
+"city":"Mumbai",
+"temperature":30,
+"humidity":80,
+"condition":"Rainy"
+]
+Output: Bangalore – 28°C Cloudy; Delhi – 34°C Sunny; Mumbai – 30°C Rainy. Humidity is stored but not displayed.
+FSD Experiments 1–10 | Large-Code Copy Page 4
+EXPERIMENT 3 – Personal Portfolio with Visitor Messages
+Aim: Portfolio website that stores visitor messages in browser localStorage.
+Run steps: Create index.html, script.js, style.css → paste code → open index.html in browser → submit a visitor message
+Remember: localStorage stores data in the browser. JSON.parse() reads stored data. JSON.stringify() saves the array.
+showMessages() displays saved messages.
+index.html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Portfolio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Arya</h1>
+<p>Engineering Student</p>
+<h2>About Me</h2>
+<p>Interested in Web Development and Data Science.</p>
+<h2>Education</h2>
+<p>B.Tech - Computer Science</p>
+<h2>Skills</h2>
+<p>HTML, CSS, JavaScript, Python</p>
+<h2>Projects</h2>
+<p>Weather Viewer, Student Management System</p>
+<h2>Contact Me</h2>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<textarea id="message" placeholder="Message"></textarea>
+<button onclick="saveMessage()">Send</button>
+<p id="status"></p>
+<h2>Visitor Messages</h2>
+<table id="table"></table>
+<script src="script.js"></script>
+</body> </html>
+script.js
+showMessages();
+function saveMessage() {
+let name = document.getElementById("name").value;
+let email = document.getElementById("email").value;
+let message = document.getElementById("message").value;
+if (!name || !email || !message) {
+alert("Fill all fields");
+return;
+}
+let data = JSON.parse(localStorage.getItem("messages")) || [];
+data.push({name, email, message});
+localStorage.setItem("messages", JSON.stringify(data));
+document.getElementById("status").innerHTML = "Message Sent Successfully";
+document.getElementById("name").value = "";
+document.getElementById("email").value = "";
+document.getElementById("message").value = "";
+showMessages();
+}
+function showMessages() {
+let data = JSON.parse(localStorage.getItem("messages")) || [];
+let table = document.getElementById("table");
+table.innerHTML = "<tr><th>Name</th><th>Email</th><th>Message</th></tr>";
+data.forEach(item => {
+table.innerHTML +=
+`<tr><td>${item.name}</td><td>${item.email}</td><td>${item.message}</td></tr>`;
+});
+}
+style.css
+body {
+font-family: Arial;
+background: #f4f4f4;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 5
+h1, h2 {
+color: #2c3e50;
+}
+input, textarea {
+display: block;
+margin: 10px 0;
+padding: 8px;
+}
+button {
+background: green;
+color: white;
+padding: 8px;
+}
+table {
+border-collapse: collapse;
+}
+th, td {
+border: 1px solid black;
+padding: 8px;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 6
+EXPERIMENT 4 – Node.js HTTP Server
+Aim: Create an HTTP server that returns product data as JSON.
+Run steps: Create server.js → run node server.js → open http://localhost:3000/api/products
+Remember: http.createServer() creates server. req.url checks route. JSON.stringify() converts array to JSON. listen(3000)
+starts server.
+server.js
+const http =require('http');
+const products = [
+{ id: 1, name: 'Laptop', price: 1200 },
+{ id: 2, name: 'Mouse', price: 25 },
+{ id: 3, name: 'Keyboard', price: 75 }
+];
+http.createServer((req, res) => {
+res.setHeader('Content-Type', 'application/json');
+if (req.url === '/api/products') {
+res.end(JSON.stringify(products));
+} else {
+res.writeHead(404);
+res.end(JSON.stringify({ message: 'Resource not found' }));
+}).listen(3000, () => console.log('Server running on port 3000'));
+}
+Run
+node server.js
+Browser URL: http://localhost:3000/api/products
+FSD Experiments 1–10 | Large-Code Copy Page 7
+EXPERIMENT 5 – Contact Management API (Short Code)
+Aim: Express and MongoDB API to create, read, update and delete contacts.
+Run steps: mkdir program5 → cd program5 → npm init -y → npm install express mongoose → create server.js → start
+MongoDB → node server.js
+Remember: GET reads contacts. POST creates contact. PUT updates contact. DELETE removes contact. Use
+Postman/Thunder Client for POST, PUT and DELETE.
+server.js
+const express = require("express");
+const mongoose = require("mongoose");
+mongoose.connect("mongodb://127.0.0.1:27017/contactsdb")
+.then(() => console.log("database connected"));
+const Contact = mongoose.model("Contact", {
+name: String,
+email: String,
+phone: String
+});
+const app = express();
+app.use(express.json());
+// GET ALL CONTACTS
+app.get("/api/contacts", async (req, res) => {
+res.json(await Contact.find());
+});
+// GET CONTACT BY ID
+app.get("/api/contacts/:id", async (req, res) => {
+const contact = await Contact.findById(req.params.id);
+if (!contact)
+return res.status(404).json({ message: "contact not found" });
+res.json(contact);
+});
+// CREATE CONTACT
+app.post("/api/contacts", async (req, res) => {
+const { name, email, phone } = req.body;
+if (!name || !email || !phone)
+return res.status(400).json({ message: "All fields are required" });
+await Contact.create({ name, email, phone });
+res.status(201).json({ message: "A new contact is created" });
+});
+// UPDATE CONTACT
+app.put("/api/contacts/:id", async (req, res) => {
+const contact = await Contact.findByIdAndUpdate(
+req.params.id,
+req.body,
+{ new: true }
+);
+if (!contact)
+return res.status(404).json({ message: "contact not found" });
+res.json(contact);
+});
+// DELETE CONTACT
+app.delete("/api/contacts/:id", async (req, res) => {
+const contact = await Contact.findByIdAndDelete(req.params.id);
+if (!contact)
+return res.status(404).json({ message: "Contact not found" });
+res.json(contact);
+});
+// START SERVER
+app.listen(5000, () =>
+FSD Experiments 1–10 | Large-Code Copy Page 8
+console.log("SERVER IS RUNNING AT PORT 5000")
+);
+FSD Experiments 1–10 | Large-Code Copy Page 9
+EXPERIMENT 5 – Additional Full Task CRUD Code
+Aim: The additional full Task API version you supplied, using Express, Mongoose and dotenv.
+Run steps: mkdir program6 → cd program6 → npm init -y → npm install express mongoose dotenv → create models/Task.js,
+server.js, .env → start MongoDB → node server.js
+Remember: Task.js defines schema. dotenv loads MONGO_URL. POST adds task; GET reads; PUT updates; DELETE
+removes. This supplied schema defaults status to Pending.
+models/Task.js
+const mongoose = require('mongoose');
+const Task = new mongoose.Schema({
+title: String,
+description: String,
+status: {
+type: String,
+default: 'Pending'
+}
+});
+module.exports = mongoose.model('Task', Task);
+server.js
+const express = require('express');
+const mongoose = require('mongoose');
+require('dotenv').config();
+const Task = require('./models/Task');
+const app = express();
+app.use(express.json());
+// Connect MongoDB
+mongoose.connect(process.env.MONGO_URL)
+.then(() => console.log("MongoDB Connected"));
+// CREATE TASK
+app.post('/tasks', async (req, res) => {
+const task = new Task(req.body);
+await task.save();
+res.send("Task Added");
+});
+// READ TASKS
+app.get('/tasks', async (req, res) => {
+const tasks = await Task.find();
+res.json(tasks);
+});
+// UPDATE TASK
+app.put('/tasks/:id', async (req, res) => {
+await Task.findByIdAndUpdate(req.params.id, req.body);
+res.send("Task Updated");
+});
+// DELETE TASK
+app.delete('/tasks/:id', async (req, res) => {
+await Task.findByIdAndDelete(req.params.id);
+res.send("Task Deleted");
+});
+// START SERVER
+app.listen(3000, () => {
+console.log("Server running on port 3000");
+});
+.env
+PORT=3000
+MONGO_URL=mongodb://localhost:27017
+FSD Experiments 1–10 | Large-Code Copy Page 10
+EXPERIMENT 6 – Task Management API with Enum
+Aim: Task CRUD API where status is restricted to Pending, In Progress or Completed.
+Run steps: mkdir program6 → cd program6 → npm init -y → npm install express mongoose dotenv → create models/Task.js,
+server.js, .env → start MongoDB → node server.js
+Remember: enum restricts allowed status values. default sets status to Pending. Routes perform CRUD using task ID. Use
+Postman/Thunder Client to test all methods.
+models/Task.js
+const mongoose = require('mongoose');
+const Task = new mongoose.Schema({
+title: String,
+description: String,
+status: {
+type: String,
+enum: ['Pending', 'In Progress', 'Completed'],
+default: 'Pending'
+}
+});
+module.exports = mongoose.model('Task', Task);
+server.js
+const express = require('express');
+const mongoose = require('mongoose');
+require('dotenv').config();
+const Task = require('./models/Task');
+const app = express();
+app.use(express.json());
+// Connect MongoDB
+mongoose.connect(process.env.MONGO_URL)
+.then(() => console.log("MongoDB Connected"));
+// CREATE TASK
+app.post('/tasks', async (req, res) => {
+const task = new Task(req.body);
+await task.save();
+res.send("Task Added");
+});
+// READ TASKS
+app.get('/tasks', async (req, res) => {
+const tasks = await Task.find();
+res.json(tasks);
+});
+// UPDATE TASK
+app.put('/tasks/:id', async (req, res) => {
+await Task.findByIdAndUpdate(req.params.id, req.body);
+res.send("Task Updated");
+});
+// DELETE TASK
+app.delete('/tasks/:id', async (req, res) => {
+await Task.findByIdAndDelete(req.params.id);
+res.send("Task Deleted");
+});
+// START SERVER
+app.listen(3000, () => {
+console.log("Server running on port 3000");
+});
+.env
+PORT=3000
+MONGO_URL=mongodb://localhost:27017
+FSD Experiments 1–10 | Large-Code Copy Page 11
+EXPERIMENT 7 – Angular Student Registration
+Aim: Register up to 30 students and show registered count and remaining seats.
+Run steps: npm install -g @angular/cli → ng version → cd Desktop → ng new student-registration → cd student-registration →
+replace app component files → ng serve --open
+Remember: FormsModule enables ngModel. join() adds a name if not empty and count is below 30. @for displays students.
+Available seats = 30 - students.length.
+app.ts
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+@Component({
+selector: 'app-root',
+imports: [FormsModule],
+templateUrl: './app.html',
+styleUrl: './app.css'
+})
+export class App {
+name = '';
+students: string[] = [];
+join() {
+if (this.name.trim() && this.students.length < 30) {
+this.students.push(this.name);
+this.name = '';
+}
+}
+}
+app.html
+<h1>Student Registration</h1>
+<input [(ngModel)]="name" placeholder="Enter Name" required>
+<button (click)="join()">Register</button>
+<h2>Registered Students</h2>
+@for (s of students; track $index) {
+<p>{{s}}</p>
+}
+<p>Total Registered: {{students.length}}</p>
+<p>Available Seats: {{30 - students.length}}</p>
+app.css
+h1 {
+color: blue;
+}
+input, button {
+padding: 10px;
+margin: 5px;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 12
+EXPERIMENT 8 – Angular Movie Review System
+Aim: Accept movie name, rating and review, then display valid movie reviews.
+Run steps: Create Angular project → create/replace app.ts, app.html, app.css → ng serve --open → enter movie, rating 1–5
+and review
+Remember: ngModel binds form fields. addReview() checks name, rating and review. Valid review is pushed into movies array.
+@for displays all reviews.
+app.ts
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+@Component({
+selector: 'app-root',
+imports: [FormsModule],
+templateUrl: './app.html'
+})
+export class App {
+name = '';
+rating = 0;
+review = '';
+movies: any[] = [];
+addReview() {
+if (
+this.name.trim() &&
+this.rating >= 1 &&
+this.rating <= 5 &&
+this.review.trim()
+) {
+this.movies.push({
+name: this.name,
+rating: this.rating,
+review: this.review
+});
+this.name = '';
+this.rating = 0;
+this.review = '';
+}
+}
+}
+app.html
+<h1>Movie Review System</h1>
+<input [(ngModel)]="name" placeholder="Movie Name">
+<input
+type="number"
+[(ngModel)]="rating"
+placeholder="Rating (1-5)"
+min="1"
+max="5"
+>
+<textarea
+[(ngModel)]="review"
+placeholder="Write Review"
+></textarea>
+<button (click)="addReview()">Add Review</button>
+<h2>Movie Reviews</h2>
+@for (m of movies; track $index) {
+<h3>{{m.name}}</h3>
+<p>Rating: {{m.rating}} / 5</p>
+<p>{{m.review}}</p>
+<hr>
+}
+app.css
+FSD Experiments 1–10 | Large-Code Copy Page 13
+h1 {
+color: blue;
+}
+input, textarea, button {
+display: block;
+padding: 10px;
+margin: 10px;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 14
+EXPERIMENT 9 – React To-Do List
+Aim: Add tasks, mark them completed and delete tasks in React.
+Run steps: npm create vite@latest todo-app -- --template react → cd todo-app → npm install → replace src/App.jsx and
+src/App.css → npm run dev
+Remember: useState stores tasks and input. map() displays tasks. checkbox toggles done. filter() deletes a task. State is not
+saved after refresh.
+src/App.jsx
+import { useState } from 'react';
+import './App.css';
+export default function App() {
+const [tasks, setTasks] = useState([]);
+const [text, setText] = useState('');
+function add() {
+if (text.trim()) {
+setTasks([...tasks, { name: text, done: false }]);
+setText('');
+}
+}
+return (
+<div>
+<h2>To-Do List</h2>
+<input
+value={text}
+onChange={e => setText(e.target.value)}
+/>
+<button onClick={add}>Add</button>
+{tasks.map((t, i) => (
+<p key={i}>
+<input
+type="checkbox"
+checked={t.done}
+onChange={() =>
+setTasks(tasks.map((x, j) =>
+i === j ? { ...x, done: !x.done } : x
+))
+}
+/>
+<span style={{
+textDecoration: t.done ? 'line-through' : 'none'
+}}>
+{t.name}
+</span>
+<button
+onClick={() =>
+setTasks(tasks.filter((x, j) => i !== j))
+}
+>
+Delete
+</button>
+</p>
+))}
+</div>
+);
+}
+src/App.css
+body {
+font-family: Arial;
+}
+input, button {
+margin: 5px;
+padding: 5px;
+}
+FSD Experiments 1–10 | Large-Code Copy Page 15
+EXPERIMENT 10 – React Login and Signup Form
+Aim: Separate Login and Signup components switched using props and React state.
+Run steps: npm create vite@latest login-form -- --template react → cd login-form → npm install → create
+src/components/Login.jsx and Signup.jsx → create src/App.jsx and App.css → npm run dev
+Remember: useState(true) shows Login first. onSwitch prop changes parent state. Ternary operator renders Login or Signup.
+Forms only show alerts; there is no real authentication.
+src/components/Login.jsx
+function Login({ onSwitch }) {
+return (
+<div className="form-card">
+<h2>Welcome Back</h2>
+<form onSubmit={e => {
+e.preventDefault();
+alert("Logged in successfully with: " + e.target.email.value);
+}}>
+<label>Email</label>
+<input name="email" type="email" placeholder="Enter your email" required />
+<label>Password</label>
+<input type="password" placeholder="Enter your password" required />
+<button className="submit-btn">Login</button>
+</form>
+<p>Don't have an account?
+<button type="button" className="switch-btn" onClick={onSwitch}>Sign Up</button>
+</p>
+</div>
+);
+}
+export default Login;
+src/components/Signup.jsx
+function Signup({ onSwitch }) {
+return (
+<div className="form-card">
+<h2>Create Account</h2>
+<form onSubmit={e => {
+e.preventDefault();
+alert("Account created successfully for: " + e.target.elements.name.value);
+}}>
+<label>Name</label>
+<input name="name" placeholder="Enter your name" required />
+<label>Email</label>
+<input type="email" placeholder="Enter your email" required />
+<label>Password</label>
+<input type="password" placeholder="Create password" required />
+<button className="submit-btn">Sign Up</button>
+</form>
+<p>Already have an account?
+<button type="button" className="switch-btn" onClick={onSwitch}>Login</button>
+</p>
+</div>
+);
+}
+export default Signup;
+src/App.jsx
+import { useState } from 'react';
+import Login from './components/Login';
+import Signup from './components/Signup';
+import './App.css';
+function App() {
+const [login, setLogin] = useState(true);
+return (
+FSD Experiments 1–10 | Large-Code Copy Page 16
+<div className="app-container">
+{login
+? <Login onSwitch={() => setLogin(false)} />
+: <Signup onSwitch={() => setLogin(true)} />
+}
+</div>
+);
+}
+export default App;
+src/App.css – simple supporting stylesheet
+.app-container {
+font-family: Arial, sans-serif;
+display: flex;
+justify-content: center;
+padding: 30px;
+}
+.form-card {
+width: 320px;
+padding: 20px;
+border: 1px solid #ddd;
+border-radius: 8px;
+}
+.form-card label,
+.form-card input {
+display: block;
+width: 100%;
+margin: 8px 0;
+box-sizing: border-box;
+}
+.form-card input {
+padding: 8px;
+}
+.submit-btn,
+.switch-btn {
+margin: 8px 4px 8px 0;
+padding: 8px 12px;
+cursor: pointer;
+}
