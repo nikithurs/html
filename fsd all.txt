@@ -711,3 +711,123 @@ margin: 8px 4px 8px 0;
 padding: 8px 12px;
 cursor: pointer;
 }
+
+11th front end backup
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Manager</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f2f2f2;
+}
+
+.container {
+  width: 600px;
+  margin: 50px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+}
+
+input {
+  padding: 10px;
+  margin: 5px;
+}
+
+button {
+  padding: 10px;
+  background: blue;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+li {
+  background: #eee;
+  padding: 12px;
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 align="center">Task Manager</h2>
+
+<input id="title" placeholder="Enter task title">
+<input id="desc" placeholder="Enter description">
+
+<button onclick="addTask()">Add Task</button>
+
+<hr>
+
+<h3>My Tasks</h3>
+
+<ul id="taskList"></ul>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function displayTasks() {
+
+  let list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+
+    list.innerHTML += `
+      <li>
+        <b>${task.title}</b>
+        <p>${task.description}</p>
+        <button onclick="deleteTask(${index})">
+          Delete
+        </button>
+      </li>
+    `;
+
+  });
+}
+
+function addTask() {
+
+  let title = document.getElementById("title").value;
+  let desc = document.getElementById("desc").value;
+
+  if (title.trim() == "") return;
+
+  tasks.push({
+    title: title,
+    description: desc
+  });
+
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+
+  document.getElementById("title").value = "";
+  document.getElementById("desc").value = "";
+
+  displayTasks();
+}
+
+function deleteTask(index) {
+
+  tasks.splice(index, 1);
+
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+
+  displayTasks();
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
