@@ -831,3 +831,45 @@ displayTasks();
 
 </body>
 </html>
+
+
+9th short
+Aim: Add tasks, mark them completed and delete tasks in React.
+Run steps: npm create vite@latest todo-app -- --template react → cd todo-app → npm install → replace src/App.jsx and
+src/App.css → npm run dev
+Remember: useState stores tasks and input. map() displays tasks. checkbox toggles done. filter() deletes a task. State is not
+saved after refresh.
+src/App.jsx
+9TH PROGRAM - TO DO LIST
+
+
+import { useState } from 'react';
+
+export default function App() {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState('');
+
+  function add() {
+    setTasks([...tasks, text]);
+    setText('');
+  }
+
+  return (
+    <div>
+      <h2>To-Do List</h2>
+
+      <input value={text} onChange={e => setText(e.target.value)} />
+      <button onClick={add}>Add</button>
+
+      {tasks.map((t, i) =>
+        <p key={i}>
+          <input type="checkbox" />
+          {t}
+          <button onClick={() => setTasks(tasks.filter((x, j) => i !== j))}>
+            Delete
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
