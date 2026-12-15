@@ -1007,3 +1007,37 @@ MEAN = MongoDB (database), Express (API), Angular (frontend), Node.js (runs the
 server).
 The Angular app (port 4200) and the API (port 3000) are separate programs that talk
 over HTTP.
+
+11th one commands: 
+# Install Node.js (if not installed)
+brew install node
+
+# Install Angular CLI
+npm install -g @angular/cli
+
+# Create project
+ng new client --standalone --routing=false --style=css
+
+# Create backend folder
+mkdir server
+cd server
+
+# Initialise Node.js
+npm init -y
+
+# Install backend dependencies
+npm install express mongoose cors
+
+# Install nodemon
+npm install -D nodemon
+
+# Configure start command
+npm pkg set scripts.start="nodemon app.js"
+
+# Backend
+cd server
+npm start
+
+# Frontend (new terminal)
+cd client
+ng serve
