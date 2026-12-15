@@ -873,3 +873,137 @@ export default function App() {
     </div>
   );
 }
+
+Experiment 11: Task Manager (MEAN Stack)
+Aim: Build a Task Manager application using MongoDB, Express.js, Angular and Node.js
+(MEAN).
+Server
+server/taskModel.js
+const mongoose = require("mongoose");
+const TaskSchema = new mongoose.Schema({
+title: { type: String, required: true },
+description: String,
+completed: { type: Boolean, default: false }
+});
+module.exports = mongoose.model("Task", TaskSchema);
+server/app.js
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const Task = require("./taskModel");
+const app = express();
+app.use(cors()); // lets Angular (port 4200) call this API
+app.use(express.json());
+mongoose.connect("mongodb://127.0.0.1:27017/taskmanagerdb")
+.then(() => console.log("Connected to MongoDB!"));
+app.get("/tasks", async (req, res) => res.json(await Task.find()));
+app.post("/tasks", async (req, res) => res.status(201).json(await
+24 / 32 Task.create(req.body)));
+app.put("/tasks/:id", async (req, res) =>
+res.json(await Task.findByIdAndUpdate(req.params.id, req.body, { new: true
+})));
+app.delete("/tasks/:id", async (req, res) => {
+await Task.findByIdAndDelete(req.params.id);
+res.json({ message: "Task deleted successfully" });
+});
+app.listen(3000, () => console.log("Server is running on port 3000"));
+Client(Angular)
+client/src/app/app.config.ts
+import { ApplicationConfig, provideZoneChangeDetection } from
+'@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+export const appConfig: ApplicationConfig = {
+providers: [
+provideZoneChangeDetection({ eventCoalescing: true }),
+provideHttpClient() // needed so TaskService can use HttpClient
+]
+};
+client/src/app/model/task.model.ts
+export interface Task {
+_id: string; // MongoDB adds this automatically
+title: string;
+description?: string;
+completed: boolean;
+}
+client/src/app/services/task.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Task } from '../model/task.model';
+25 / 32 @Injectable({ providedIn: 'root' })
+export class TaskService {
+private apiUrl = 'http://localhost:3000/tasks'; // Node.js API
+constructor(private http: HttpClient) {}
+getTasks() {
+return this.http.get<Task[]>(this.apiUrl);
+}
+addTask(title: string, description: string) {
+return this.http.post<Task>(this.apiUrl, { title, description });
+}
+updateTask(task: Task) {
+return this.http.put<Task>(`${this.apiUrl}/${task._id}`, { completed:
+!task.completed });
+}
+deleteTask(id: string) {
+return this.http.delete(`${this.apiUrl}/${id}`);
+}
+}
+client/src/app/app.ts
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TaskService } from './services/task.service';
+import { Task } from './model/task.model';
+@Component({
+selector: 'app-root',
+imports: [FormsModule],
+templateUrl: './app.html'
+})
+export class App implements OnInit {
+tasks: Task[] = [];
+newTaskTitle = '';
+newTaskDescription = '';
+constructor(private taskService: TaskService) {}
+26 / 32 ngOnInit() {
+this.taskService.getTasks().subscribe(data => this.tasks = data);
+}
+addTask() {
+if (!this.newTaskTitle.trim()) return;
+this.taskService.addTask(this.newTaskTitle,
+this.newTaskDescription).subscribe(task => {
+this.tasks.push(task);
+this.newTaskTitle = '';
+this.newTaskDescription = '';
+});
+}
+toggleTask(task: Task) {
+this.taskService.updateTask(task).subscribe(updated => task.completed =
+updated.completed);
+}
+deleteTask(id: string) {
+this.taskService.deleteTask(id).subscribe(() => this.tasks =
+this.tasks.filter(t => t._id !== id));
+}
+}
+client/src/app/app.html
+27 / 32 <h2>Task Manager</h2>
+<input [(ngModel)]="newTaskTitle" placeholder="Enter new task title">
+<input [(ngModel)]="newTaskDescription" placeholder="Optional description">
+<button (click)="addTask()">Add Task</button>
+<hr>
+@if (tasks.length === 0) { <p>No tasks yet! Add one above.</p> }
+<ul>
+@for (task of tasks; track task._id) {
+<li>
+<input type="checkbox" [checked]="task.completed"
+(change)="toggleTask(task)">
+<b [style.text-decoration]="task.completed ? 'line-through' : 'none'">
+{{ task.title }}</b>
+- {{ task.description }}
+<button (click)="deleteTask(task._id)">Delete</button>
+</li>
+}
+</ul>
+What to learn
+MEAN = MongoDB (database), Express (API), Angular (frontend), Node.js (runs the
+server).
+The Angular app (port 4200) and the API (port 3000) are separate programs that talk
+over HTTP.
